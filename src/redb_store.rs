@@ -80,12 +80,12 @@ impl ReDbStore {
             .expect("Failed to create directory to init key value store");
         let db_path = dir_path.join("bevy_pkv.redb");
 
-        let db = match Database::create(db_path) {
+        let db = match Database::create(&db_path) {
             Ok(db) => db,
             Err(err) => {
                 // 加载失败的话删除原来文件重新加载
-                std::fs::remove_file(db_path);
-                Database::create(db_path).expect("Failed to init key value store")
+                std::fs::remove_file(&db_path);
+                Database::create(&db_path).expect("Failed to init key value store")
             }
         };
 
