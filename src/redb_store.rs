@@ -1,5 +1,5 @@
 use crate::{Location, StoreImpl};
-use redb::{Database, TableDefinition};
+use redb::{Database, ReadableDatabase, TableDefinition};
 use serde::{de::DeserializeOwned, Serialize};
 use std::fmt::{Debug, Formatter};
 pub struct ReDbStore {
@@ -79,7 +79,14 @@ impl ReDbStore {
         std::fs::create_dir_all(&dir_path)
             .expect("Failed to create directory to init key value store");
         let db_path = dir_path.join("bevy_pkv.redb");
-        let db = Database::create(db_path).expect("Failed to init key value store");
+
+        let db = match Database::create(&db_path) {
+            Ok(db) => db,
+            Err(err) => {
+                std::fs::remove_file(&db_path);
+                Database::create(&db_path).expect("Failed to init key value store")
+            }
+        };
 
         let write_txn = db.begin_write().unwrap();
         write_txn.open_table(TABLE).unwrap();
